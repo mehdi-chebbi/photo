@@ -1,0 +1,10 @@
+nohup: ignoring input
+[dotenv@17.2.3] injecting env (9) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+✅ Database connected successfully
+✅ Upload directory initialized
+✅ Server running on: http://localhost:3232
+📊 CLIP Service URL: http://192.168.2.91:5555
+🔄 Embedding queue initialized and ready
+📋 Metadata extraction enabled
+🔐 Login tracking enabled
+Sending 8 valid embeddings to CLIP service for search
