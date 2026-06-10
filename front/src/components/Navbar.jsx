@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  Camera, Users, Activity, Upload, LogOut, Menu, X, ImageIcon, User, Settings, LogIn, MessageSquare
+  Camera, Users, Activity, Upload, LogOut, Menu, X, ImageIcon, User, Settings, LogIn, MessageSquare, Video
 } from 'lucide-react';
 
 const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
@@ -21,7 +21,7 @@ const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
           </div>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden md:flex items-center space-x-6 flex-1 justify-center">
             {user.role === 'admin' && (
               <>
                 <Link
@@ -133,6 +133,16 @@ const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
                 <LogOut className="w-5 h-5" />
               </button>
             </div>
+
+            <a
+              href="http://192.168.2.229/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-lg transition bg-gradient-to-r from-red-500 to-red-600 text-white font-bold shadow-lg hover:from-red-600 hover:to-red-700 hover:shadow-xl hover:scale-105 ml-4"
+            >
+              <Video className="w-5 h-5" />
+              <span>Vidéothèque</span>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
@@ -213,6 +223,16 @@ const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
               <ImageIcon className="w-5 h-5" />
               <span>Galerie</span>
             </Link>
+            <a
+              href="http://192.168.2.229/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center space-x-3 w-full px-4 py-3 rounded-lg bg-gradient-to-r from-red-500 to-red-600 text-white font-bold shadow-lg mt-2"
+            >
+              <Video className="w-5 h-5" />
+              <span>Vidéothèque</span>
+            </a>
             {user.role !== 'admin' && (
               <Link
                 to="/myinfo"
