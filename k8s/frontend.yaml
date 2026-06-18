@@ -1,0 +1,73 @@
+# Frontend (Vite build served by nginx) — LoadBalancer for end users.
+#
+# VITE_API_BASE_URL is baked into the image at BUILD time (Vite reads it from
+# import.meta.env). There is no runtime override.
+#
+# Deploy order:
+#   1. kubectl apply -f k8s/mysql.yaml
+#   2. kubectl apply -f k8s/clip.yaml
+#   3. kubectl apply -f k8s/backend.yaml
+#   4. kubectl get svc backend -n photo                 # note EXTERNAL-IP
+#   5. Edit front/src/constants/api.js (or use --build-arg):
+#        docker build --build-arg VITE_API_BASE_URL=http://<EXTERNAL-IP>:3232 \
+#                     -t mehdino123/front-photo:latest11 .
+#      docker push mehdino123/front-photo:latest11
+#   6. kubectl apply -f k8s/frontend.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: photo
+  labels:
+    app: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: mehdino123/front-photo:latest112
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: photo
+spec:
+  type: LoadBalancer
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

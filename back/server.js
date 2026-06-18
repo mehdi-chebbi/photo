@@ -32,7 +32,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 const CLIP_SERVICE_URL = process.env.CLIP_SERVICE_URL || 'http://localhost:5000';
 
 const corsOptions = {
-  origin: ['http://192.168.2.128', 'http://192.168.2.130', 'http://localhost:5173', 'http://localhost:3000', 'http://phototheque.oss'],
+  origin: ['http://192.168.2.11', 'http://192.168.2.130', 'http://localhost:5173', 'http://localhost:3000', 'http://phototheque.oss'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

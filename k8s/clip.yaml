@@ -1,0 +1,76 @@
+# CLIP service (Python/Flask + OpenAI CLIP) — ClusterIP only.
+# Called by the backend over http://clip:5555.
+# Mounts the same RWX uploads PVC as the backend, read-only
+# (used only by /search-with-paths if ever called).
+# Apply with:  kubectl apply -f k8s/clip.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clip
+  namespace: photo
+  labels:
+    app: clip
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: clip
+  template:
+    metadata:
+      labels:
+        app: clip
+    spec:
+      containers:
+        - name: clip
+          image: mehdino123/clip-photo:latest112
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5555
+              name: http
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5555
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5555
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "2Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clip
+  namespace: photo
+spec:
+  type: ClusterIP
+  selector:
+    app: clip
+  ports:
+    - name: http
+      port: 5555
+      targetPort: 5555

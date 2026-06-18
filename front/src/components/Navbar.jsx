@@ -135,7 +135,7 @@ const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
             </div>
 
             <a
-              href="http://192.168.2.229/"
+              href="http://192.168.2.12/"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center space-x-2 px-5 py-2.5 rounded-lg transition bg-gradient-to-r from-red-500 to-red-600 text-white font-bold shadow-lg hover:from-red-600 hover:to-red-700 hover:shadow-xl hover:scale-105 ml-4"
@@ -224,7 +224,7 @@ const Navbar = ({ user, onLogout, mobileMenuOpen, setMobileMenuOpen }) => {
               <span>Galerie</span>
             </Link>
             <a
-              href="http://192.168.2.229/"
+              href="http://192.168.2.12/"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}

@@ -1,0 +1,103 @@
+# Backend (Node/Express) — LoadBalancer so the browser can fetch it directly.
+# Shares the RWX uploads PVC with the clip pod (clip mounts it read-only).
+# Apply with:  kubectl apply -f k8s/backend.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-pvc
+  namespace: photo
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: photo
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: mehdino123/back-photo:latest11
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3232
+              name: http
+          env:
+            - name: DB_HOST
+              value: "mysql"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              value: "photo_user"
+            - name: DB_PASSWORD
+              value: "photo_password_123"
+            - name: DB_NAME
+              value: "photo_app"
+            - name: JWT_SECRET
+              value: "c922acfb6f542ad7cc3f116816bb1a6dc6527dd87a56116b1bb16ae83622d63f"
+            - name: PORT
+              value: "3232"
+            - name: UPLOAD_DIR
+              value: "/app/uploads"
+            - name: CLIP_SERVICE_URL
+              value: "http://clip:5555"
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3232
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3232
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: photo
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 3232
+      targetPort: 3232

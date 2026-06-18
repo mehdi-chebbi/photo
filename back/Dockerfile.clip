@@ -1,0 +1,31 @@
+# CLIP image — Python/Flask serving OpenAI CLIP (clip-vit-large-patch14), CPU only.
+# Build:  docker build -f Dockerfile.clip -t mehdino123/clip-photo:latest11 .
+# Context: back/  (so it can COPY clip.py)
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# System libs required by Pillow / torchvision
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        && rm -rf /var/lib/apt/lists/*
+
+# CPU-only torch (large layer, ~800MB) — install first for better layer caching
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+# Remaining python deps
+RUN pip install --no-cache-dir \
+        transformers \
+        flask \
+        flask-cors \
+        Pillow \
+        requests
+
+# App source
+COPY clip.py ./
+
+EXPOSE 5555
+
+# Flask dev server bound to 0.0.0.0 (matches clip.py)
+CMD ["python", "clip.py"]
